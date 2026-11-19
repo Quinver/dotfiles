@@ -22,6 +22,10 @@ REGISTRY = os.path.join(HOME, ".steam/registry.vdf")
 LOGINUSERS = os.path.join(STEAM, "config/loginusers.vdf")
 FAUGUS = os.path.join(HOME, ".local/share/faugus-launcher")
 PRISM = os.path.join(HOME, ".local/share/PrismLauncher/instances")
+# Games run on the NVIDIA dGPU via ~/.local/bin wrappers (fall back to plain commands).
+_BIN = os.path.join(HOME, ".local/bin")
+STEAM_BIN = os.path.join(_BIN, "steam") if os.access(os.path.join(_BIN, "steam"), os.X_OK) else "steam"
+NVRUN = os.path.join(_BIN, "nv-run") if os.access(os.path.join(_BIN, "nv-run"), os.X_OK) else "env"
 BACKUP = os.path.join(HOME, ".local/state/qshell/steam-backup")
 STEAMID_BASE = 76561197960265728
 NOT_GAMES = re.compile(r"Proton|Steam Linux Runtime|Steamworks Common|Steam Audio|SteamVR|Redistributable|Creation Kit", re.I)
@@ -174,7 +178,7 @@ def steam_games(current):
                 "cover": find_cover(appid), "sizeBytes": to_int(st.get("SizeOnDisk")),
                 "lastPlayed": max(to_int(pl.get("LastPlayed")), to_int(st.get("LastPlayed"))),
                 "playMinutes": to_int(pl.get("Playtime")),
-                "launch": ["steam", "steam://rungameid/" + appid],
+                "launch": [STEAM_BIN, "steam://rungameid/" + appid],
             })
     return games
 
@@ -215,7 +219,7 @@ def faugus_games():
             "id": "faugus:" + gid, "source": "faugus", "name": (g.get("title") or gid).strip(),
             "cover": cover if cover and os.path.exists(cover) else "",
             "sizeBytes": 0, "lastPlayed": 0, "playMinutes": to_int(g.get("playtime")) // 60,
-            "launch": ["faugus-launcher", "--game", gid],
+            "launch": [NVRUN, "faugus-launcher", "--game", gid],
         })
     return out
 
@@ -240,7 +244,7 @@ def prism_games():
             "cover": icon if os.path.exists(icon) else "", "sizeBytes": dir_size(d),
             "lastPlayed": to_int(kv.get("lastLaunchTime")) // 1000,
             "playMinutes": to_int(kv.get("totalTimePlayed")) // 60,
-            "launch": ["prismlauncher", "-l", dirname],
+            "launch": [NVRUN, "prismlauncher", "-l", dirname],
         })
     return out
 
@@ -320,7 +324,7 @@ def cmd_switch(account):
             if not steam_running():
                 break
             time.sleep(0.5)
-    subprocess.Popen(["steam"], start_new_session=True, stdin=subprocess.DEVNULL,
+    subprocess.Popen([STEAM_BIN], start_new_session=True, stdin=subprocess.DEVNULL,
                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     note = "restarting Steam" if known else "account not remembered: Steam will ask you to log in"
     print(json.dumps({"ok": True, "note": note}))

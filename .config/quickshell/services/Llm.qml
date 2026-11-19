@@ -38,7 +38,7 @@ Singleton {
 				var s = text.trim();
 				root.state = s === "off" ? "off" : s === "starting" ? "connecting" : s === "unhealthy" ? "unhealthy" : "up";
 				if (root._fast > 0) root._fast--;
-				poll.interval = root.state === "connecting" || root._fast > 0 ? 2500 : 10000;
+				poll.interval = root.state === "connecting" || root._fast > 0 ? 2500 : Power.saving ? 30000 : 10000;
 			}
 		}
 	}

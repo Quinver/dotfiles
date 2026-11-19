@@ -178,6 +178,16 @@ hl.bind("XF86AudioMicMute",
     hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),
     { repeating = true, locked = true })
 
+-- Screen brightness (amdgpu_bl1). -e4 = perceptual curve so low steps aren't
+-- huge jumps; -n2 = never drop to 0 (which would black out the panel).
+hl.bind("XF86MonBrightnessUp",
+    hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%+"),
+    { repeating = true, locked = true })
+
+hl.bind("XF86MonBrightnessDown",
+    hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%-"),
+    { repeating = true, locked = true })
+
 -- ── Media keys (was bindl — locked only, no repeat) ────────────────────────
 hl.bind("XF86AudioNext",  hl.dsp.exec_cmd("playerctl next"),         { locked = true })
 hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"),   { locked = true })

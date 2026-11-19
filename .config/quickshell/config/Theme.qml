@@ -82,7 +82,7 @@ Singleton {
 	readonly property int iconSize: fontSize + 3
 
 	// ---- motion ----
-	readonly property real animSpeed: Math.max(0.01, Settings.opt("animSpeed", 1.0))
+	readonly property real animSpeed: Math.max(0.01, Settings.opt("animSpeed", 1.0)) * (Power.saving ? Math.max(1, Settings.opt("batteryAnimSpeed", 2)) : 1)   // shorter animations = fewer frames on battery
 	readonly property int animFast: Math.round(110 / animSpeed)
 	readonly property int anim: Math.round(200 / animSpeed)
 	readonly property int animSlow: Math.round(450 / animSpeed)

@@ -118,4 +118,9 @@ Singleton {
 	readonly property string cpu: "󰻠"
 	readonly property string robot: "󰚩"
 	readonly property string wsEmpty: ""
+	readonly property string batteryFull: ""
+	readonly property string batteryThreeQuarters: ""
+	readonly property string batteryHalf: ""
+	readonly property string batteryQuarter: ""
+	readonly property string batteryEmpty: ""
 }

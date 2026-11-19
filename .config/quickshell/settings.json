@@ -39,6 +39,7 @@
 			"Canvas",
 			"Llm",
 			"System",
+			"Battery",
 			"Network",
 			"Bluetooth",
 			"Audio",

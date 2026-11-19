@@ -26,6 +26,6 @@ Singleton {
 		stdout: StdioCollector { onStreamFinished: { const n = text.trim(); if (n !== "") root.name = n; } }
 		onExited: code => { root.reachable = code === 0; }
 	}
-	Timer { interval: 700; running: Deps.has("fcitx5-remote"); repeat: true; triggeredOnStart: true; onTriggered: root.refresh() }
+	Timer { interval: Power.saving ? 2500 : 700; running: Deps.has("fcitx5-remote"); repeat: true; triggeredOnStart: true; onTriggered: root.refresh() }
 	Timer { id: settle; interval: 80; onTriggered: root.refresh() }
 }

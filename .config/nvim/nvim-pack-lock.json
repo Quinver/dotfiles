@@ -1,5 +1,9 @@
 {
   "plugins": {
+    "Arduino-Nvim": {
+      "rev": "60e7ed08ca2bcf0cd357efb0aa74ae3dd528a83a",
+      "src": "https://github.com/yuukiflow/Arduino-Nvim.git"
+    },
     "bamboo.nvim": {
       "rev": "1309bc88bffcf1bedc3e84e7fa9004de93da774a",
       "src": "https://github.com/ribru17/bamboo.nvim.git"
@@ -7,6 +11,10 @@
     "blink.cmp": {
       "rev": "18712d9d292dd362067de74d3b54eb90ce860ba9",
       "src": "https://github.com/saghen/blink.cmp.git"
+    },
+    "conform.nvim": {
+      "rev": "086a40dc7ed8242c03be9f47fbcee68699cc2395",
+      "src": "https://github.com/stevearc/conform.nvim.git"
     },
     "cord.nvim": {
       "rev": "0be090969e978f7442870ef227e09eff7bf3480d",
