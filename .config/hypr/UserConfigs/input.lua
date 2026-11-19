@@ -4,9 +4,11 @@
 -- Nested touchpad block → nested table.
 -- Standalone "device { name=... }" block → hl.device({ name=..., ... })
 
+local H = require("UserConfigs/host")
+
 hl.config({
     input = {
-        kb_layout  = "be",
+        kb_layout  = H.kb_layout or "us",
         kb_variant = "",
         kb_model   = "",
         kb_options = "",
