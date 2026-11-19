@@ -18,6 +18,7 @@ Singleton {
 	readonly property var colorCfg: Settings.theme.colors || ({})
 	readonly property string colorSource: colorCfg.source || "wallpaper"   // wallpaper | seed | mono
 	readonly property bool rotating: !Settings.previewing && previewPath === "" && Settings.opt("rotate", true) && !Settings.state.rotatePaused && files.length > 1
+		&& !(Power.saving && !Settings.opt("batteryRotate", false))   // a switch re-extracts colours and recolours Hyprland/GTK/terminal
 	readonly property int interval: Math.max(5, Settings.opt("rotateInterval", 600))
 	property string extracted: ""
 	// Hex colour every palette is generated from.

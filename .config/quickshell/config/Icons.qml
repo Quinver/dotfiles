@@ -132,4 +132,9 @@ Singleton {
 	readonly property string wSnow: "󰖘"
 	readonly property string wSleet: "󰙿"
 	readonly property string wStorm: "󰙾"
+	readonly property string batteryFull: ""
+	readonly property string batteryThreeQuarters: ""
+	readonly property string batteryHalf: ""
+	readonly property string batteryQuarter: ""
+	readonly property string batteryEmpty: ""
 }
