@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# companion-setup [user@host]  — copy the companion (daemon, front-end, Live2D SDK,
+# model assets, API key) from another machine that already has it, then build + start it.
+# Safe to re-run: rsync only copies what changed, builds are incremental.
+#   default source: the desktop (quinver@192.168.0.30)
+#   -n / --no-build   only copy files, don't build or start anything
+set -euo pipefail
+
+build=1
+if [[ ${1:-} == -n || ${1:-} == --no-build ]]; then build=0; shift; fi
+src=${1:-quinver@192.168.0.30}
+
+step() { printf '\n\033[1;34m==>\033[0m %s\n' "$*"; }
+
+# 1. tools (no sudo here; print the command instead)
+missing=()
+for c in rsync jq zip docker cmake; do command -v "$c" >/dev/null || missing+=("$c"); done
+if ((${#missing[@]})); then
+  echo "Missing: ${missing[*]}"
+  echo "Run:  sudo pacman -S --needed ${missing[*]}   (docker also needs: sudo systemctl enable --now docker)"
+  exit 1
+fi
+
+# 2. copy from the source machine (one SSH connection reused for all copies)
+sock="${XDG_RUNTIME_DIR:-/tmp}/companion-setup-%r@%h"
+ssh_opts=(-o ControlMaster=auto -o "ControlPath=$sock" -o ControlPersist=60)
+rs() { rsync -a --info=progress2 -e "ssh ${ssh_opts[*]}" "$@"; }
+
+mkdir -p ~/projects ~/shell-work ~/.config/quickshell/assets/companion ~/.local/state/qshell
+step "copying from $src"
+rs "$src:projects/companion-daemon" "$src:projects/companion-quickshell" ~/projects/
+rs "$src:shell-work/vendor" ~/shell-work/
+rs "$src:.config/quickshell/assets/companion/" ~/.config/quickshell/assets/companion/
+rs "$src:.local/state/qshell/va.key" ~/.local/state/qshell/
+chmod 600 ~/.local/state/qshell/va.key
+
+# 3. keep the (licensed, 29 MB) model out of the public dotfiles repo on this machine too
+excl=~/.dotfiles/info/exclude
+line='.config/quickshell/assets/companion/'
+[[ -f $excl ]] && ! grep -qxF "$line" "$excl" && echo "$line" >> "$excl"
+
+((build)) || { echo; echo "Copied. Skipped build (--no-build)."; exit 0; }
+
+# 4. daemon (docker) + shell front-end and Live2D plugin
+step "starting daemon (docker compose)"
+(cd ~/projects/companion-daemon && docker compose up -d --build)
+step "installing front-end + Live2D plugin"
+~/projects/companion-quickshell/install.sh install --restart
+
+step "check"
+sleep 2
+[[ -S ${XDG_RUNTIME_DIR:-/run/user/$UID}/companion.sock ]] \
+  && echo "daemon socket up" || echo "warning: no companion.sock yet — check: docker logs va-companiond"
