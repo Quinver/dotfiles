@@ -41,7 +41,7 @@ PanelWindow {
 	Box {
 		id: frame
 		level: 1
-		color: Theme.alpha(Theme.surface, Theme.panelOpacity)
+		color: Theme.panelBg
 		border.color: Theme.outline
 		y: win.shown ? Theme.gap : 0
 		opacity: win.shown ? 1 : 0

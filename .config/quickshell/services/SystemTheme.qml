@@ -10,6 +10,7 @@ import "../config/Palette.js" as Palette
 //   - Hyprland borders + window rounding (hyprctl eval, nothing written to your config)
 //   - Alacritty colours (~/.cache/qshell/alacritty.toml, imported by alacritty.toml)
 //   - ~/.cache/qshell/colors.json for anything else you want to script
+//   - Qt (qt6ct/qt5ct Fusion colour scheme, qtTint), Spotify (spicetify theme qshell, spotifyTint), Discord theme file (discordTint)
 //   - GTK3: generated theme qshell-a/b in ~/.local/share/themes, swapped via gsettings so running apps recolour live;
 //     GTK4: ~/.config/gtk-4.0/gtk.css (read at app start). Both only when option gtkTint is on
 Singleton {
@@ -50,6 +51,49 @@ Singleton {
 		return css;
 	}
 
+	// Qt (qt6ct/qt5ct) colour scheme: 21 QPalette roles, #aarrggbb
+	function qtScheme(p) {
+		function c(h) { return "#ff" + String(h).replace("#", ""); }
+		function group(dis) {
+			var t = dis ? p.fgMuted : p.fg;
+			var r = [t, p.surfaceHi, p.surfaceTop, p.surfaceHi, p.bg, p.outlineDim, t, p.error, t, p.bg, p.surface, p.shadow,
+				dis ? p.primaryDim : p.primary, dis ? p.fgDim : p.onPrimary, p.primary, p.tertiary, p.surface, p.bg, p.surfaceTop, p.fg, p.fgMuted];
+			var o = [];
+			for (var i = 0; i < r.length; i++) o.push(c(r[i]));
+			return o.join(", ");
+		}
+		return "[ColorScheme]\nactive_colors=" + group(false) + "\ndisabled_colors=" + group(true) + "\ninactive_colors=" + group(false) + "\n";
+	}
+
+	function spotifyIni(p) {
+		var d = [["text", p.fg], ["subtext", p.fgDim], ["main", p.bg], ["sidebar", p.surface], ["player", p.surface], ["card", p.surfaceHi],
+			["shadow", p.shadow], ["selected-row", p.fgDim], ["button", p.primary], ["button-active", p.primary], ["button-disabled", p.fgMuted],
+			["tab-active", p.surfaceHi], ["notification", p.surfaceTop], ["notification-error", p.error], ["misc", p.outline]];
+		var o = "[qshell]\n";
+		for (var i = 0; i < d.length; i++) o += d[i][0] + " = " + String(d[i][1]).replace("#", "") + "\n";
+		return o;
+	}
+
+	function discordCss(p) {
+		var d = [
+			["colors", "on"],
+			["text-0", p.onPrimary], ["text-1", p.fg], ["text-2", p.fgDim], ["text-3", p.fgDim], ["text-4", p.fgMuted], ["text-5", p.outline],
+			["bg-1", p.surfaceTop], ["bg-2", p.surfaceHi], ["bg-3", p.surface], ["bg-4", p.bg],
+			["hover", rgba(p.fgMuted, 0.1)], ["active", rgba(p.fgMuted, 0.2)], ["active-2", rgba(p.fgMuted, 0.3)], ["message-hover", rgba(p.shadow, 0.1)],
+			["accent-1", p.primary], ["accent-2", p.primary], ["accent-3", p.primary], ["accent-4", p.secondary], ["accent-5", p.tertiary],
+			["online", p.ok], ["dnd", p.error], ["idle", p.warn], ["streaming", p.secondary], ["offline", p.fgMuted],
+			["button-border", rgba(p.fg, 0.1)]
+		];
+		var cols = [["red", p.error], ["green", p.ok], ["blue", p.primary], ["yellow", p.warn], ["purple", p.secondary]];
+		for (var k = 0; k < cols.length; k++)
+			for (var n = 1; n <= 5; n++) d.push([cols[k][0] + "-" + n, cols[k][1]]);
+		var css = "/**\n * @name qshell\n * @description wallpaper-derived palette from the quickshell desktop shell (generated, edits are overwritten)\n * @author quickshell\n * @version 1.0.0\n */\n\n"
+			+ "@import url('https://refact0r.github.io/midnight-discord/build/midnight.css');\n\n:root {\n";
+		for (var i = 0; i < d.length; i++) css += "\t--" + d[i][0] + ": " + d[i][1] + ";\n";
+		css += "}\n\n* { border-radius: 0 !important; }\n";
+		return css;
+	}
+
 	function apply() {
 		if (!started || !Settings.ready) return;
 		var p = Theme.pal;
@@ -76,7 +120,9 @@ Singleton {
 
 		var json = JSON.stringify({ theme: Settings.themeName, wallpaper: Wallpapers.current, palette: p, ansi: a }, null, "\t");
 		var gtk = Settings.opt("gtkTint", true);
-		var key = json + toml + gtkCss(p) + gtk + Settings.opt("applyAlacritty", true);
+		var qt = Settings.opt("qtTint", true), spot = Settings.opt("spotifyTint", true), disc = Settings.opt("discordTint", true);
+		var key = json + toml + gtkCss(p) + gtk + Settings.opt("applyAlacritty", true) + qt + spot + disc
+			+ (qt ? qtScheme(p) : "") + (spot ? spotifyIni(p) : "") + (disc ? discordCss(p) : "");
 		if (key === lastKey) return;   // nothing changed (e.g. a preview was reverted): leave the files alone
 		lastKey = key;
 		var dark0 = p.mode !== "light";
@@ -101,6 +147,46 @@ Singleton {
 			"sh", root.cacheDir, json, toml, Settings.opt("applyAlacritty", true) ? "1" : "0",
 			gtk ? gtkCss(p) : "", gtk ? "1" : "0", Settings.home + "/.config", base, Settings.home + "/.local/share/themes", stub];
 		writer.running = true;
+
+		// Qt: write the scheme into the A/B slot that is NOT current, then point qt6ct/qt5ct at it (a changed conf file makes
+		// running apps reload their palette). Only [Appearance] custom_palette / color_scheme_path / style are touched.
+		if (qt) {
+			var qtScript = "scheme=\"$1\"; home=\"$2\";"
+				+ " cur=$(sed -n 's/^color_scheme_path=//p' \"$home/.config/qt6ct/qt6ct.conf\" 2>/dev/null | head -n 1); case \"$cur\" in *qshell-a.conf) s=b;; *) s=a;; esac;"
+				+ " for v in qt6ct qt5ct; do"
+				+ "  d=\"$home/.config/$v\"; mkdir -p \"$d/colors\" || continue; f=\"$d/colors/qshell-$s.conf\";"
+				+ "  printf '%s' \"$scheme\" > \"$f.tmp\" && mv \"$f.tmp\" \"$f\" || continue;"
+				+ "  c=\"$d/$v.conf\"; touch \"$c\";"
+				+ "  awk -v cp=\"$f\" 'function flush() { if (insec) { if (!a) print \"custom_palette=true\"; if (!b) print \"color_scheme_path=\" cp; if (!c) print \"style=Fusion\" } }"
+				+ " /^\\[/ { flush(); insec = ($0 == \"[Appearance]\"); seen = seen || insec; a = b = c = 0; print; next }"
+				+ " insec && /^custom_palette=/ { print \"custom_palette=true\"; a = 1; next }"
+				+ " insec && /^color_scheme_path=/ { print \"color_scheme_path=\" cp; b = 1; next }"
+				+ " insec && /^style=/ { print \"style=Fusion\"; c = 1; next }"
+				+ " { print }"
+				+ " END { flush(); if (!seen) { print \"[Appearance]\"; print \"custom_palette=true\"; print \"color_scheme_path=\" cp; print \"style=Fusion\" } }' \"$c\" > \"$c.tmp\" && mv \"$c.tmp\" \"$c\";"
+				+ " done";
+			qtProc.command = ["sh", "-c", qtScript, "sh", qtScheme(p), Settings.home];
+			qtProc.running = true;
+		}
+
+		// Spotify (spicetify): only when the qshell theme has been set up; refresh runs in the background, failure ignored
+		if (spot) {
+			spotProc.command = ["sh", "-c",
+				"t=\"$HOME/.config/spicetify/Themes/qshell\"; [ -d \"$t\" ] || exit 0;"
+				+ " printf '%s' \"$1\" > \"$t/color.ini.tmp\" && mv \"$t/color.ini.tmp\" \"$t/color.ini\";"
+				+ " [ -x \"$HOME/.spicetify/spicetify\" ] && \"$HOME/.spicetify/spicetify\" -q refresh >/dev/null 2>&1 &",
+				"sh", spotifyIni(p)];
+			spotProc.running = true;
+		}
+
+		// Discord (Vencord/Vesktop theme file; copied only into theme folders that already exist)
+		if (disc) {
+			discProc.command = ["sh", "-c",
+				"mkdir -p \"$1\" && printf '%s' \"$2\" > \"$1/discord.theme.css.tmp\" && mv \"$1/discord.theme.css.tmp\" \"$1/discord.theme.css\" || exit 0;"
+				+ " for d in \"$3/.config/vesktop/themes\" \"$3/.config/Vencord/themes\"; do [ -d \"$d\" ] && cp \"$1/discord.theme.css\" \"$d/qshell.theme.css\"; done; exit 0",
+				"sh", root.cacheDir, discordCss(p), Settings.home];
+			discProc.running = true;
+		}
 
 		if (gtk && p.mode !== lastMode) {
 			lastMode = p.mode;
@@ -135,4 +221,7 @@ Singleton {
 	Process { id: scheme }
 	Process { id: hypr }
 	Process { id: writer }
+	Process { id: qtProc }
+	Process { id: spotProc }
+	Process { id: discProc }
 }

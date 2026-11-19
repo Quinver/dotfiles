@@ -65,6 +65,7 @@ Singleton {
 	readonly property int barHeight: Settings.opt("barHeight", 32)
 	readonly property real barOpacity: Settings.opt("barOpacity", 1.0)
 	readonly property real panelOpacity: Settings.opt("panelOpacity", 1.0)
+	readonly property color panelBg: alpha(surface, panelOpacity)   // translucent frame fill for popouts/overlays (layer blur shows through)
 	readonly property int gap: Settings.opt("gap", 8)       // distance between surfaces / screen edge
 	readonly property int pad: Settings.opt("pad", 10)      // padding inside surfaces
 	readonly property int spacing: Math.round(pad * 0.6)    // between sibling controls

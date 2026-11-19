@@ -8,7 +8,9 @@ hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
 hl.env("QT_QPA_PLATFORM", "wayland")
 hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
-hl.env("QT_STYLE_OVERRIDE", "kvantum")
+hl.env("QML_IMPORT_PATH", "/home/quinver/.local/lib/qt6/qml")
+-- disabled 2026-11-13: Fusion + qshell palette via qt6ct
+-- hl.env("QT_STYLE_OVERRIDE", "kvantum")
 
 hl.env("QT_IM_MODULE", "fcitx")
 hl.env("XMODIFIERS", "@im=fcitx")

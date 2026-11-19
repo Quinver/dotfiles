@@ -38,6 +38,7 @@ Scope {
 		mask: Region { item: box }
 
 		Box {
+			panel: true
 			id: box
 			anchors.fill: parent
 			opacity: root.shown ? 1 : 0

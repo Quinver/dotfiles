@@ -33,6 +33,8 @@ Singleton {
 	readonly property bool hasCritical: list.some(w => w.n.urgency === NotificationUrgency.Critical)
 	readonly property bool dnd: !!Settings.state.dnd
 
+	signal received(var n)          // every incoming notification (used by DesktopEvents)
+
 	function toggleDnd() { Settings.setState("dnd", !root.dnd); }
 
 	// ---- model ----
@@ -129,6 +131,7 @@ Singleton {
 		onNotification: function (n) {
 			n.tracked = true;
 			var w = root._add(n);
+			root.received(n);
 			n.closed.connect(function () { root._remove(w); });
 		}
 	}

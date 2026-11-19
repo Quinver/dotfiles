@@ -156,3 +156,44 @@ hl.window_rule({
     float = true,
     center = true,
 })
+
+-- ---------------------------------------------------------------------------
+-- Layer rules (Quickshell blur)
+-- Blur behind the bar, popouts, overlays, notifications and OSD. ignore_alpha
+-- keeps large mostly-transparent surfaces from blurring their empty area.
+-- Excluded on purpose: qs-wallpaper, qs-desktop (desktop widgets), qs-capture*.
+-- ---------------------------------------------------------------------------
+hl.layer_rule({
+    name  = "qs-blur",
+    match = { namespace = "^qs-(bar|popout|launcher|keys|mixer|notifications|games|overview|docker|osd|power|themes|tasks)$" },
+    blur         = true,
+    blur_popups  = true,
+    ignore_alpha = 0.3,
+})
+
+-- Companion overlay (2026-11-15): no layer animation. It resizes to full screen
+-- while being dragged, and an animated resize skews pointer coords (avatar jumps).
+hl.layer_rule({
+    name    = "qs-companion-noanim",
+    match   = { namespace = "^qs-companion(-ghost)?$" },
+    no_anim = true,
+})
+
+-- ---- darling-lol (League via Darling, ~/src/darling-lol) -------------------
+-- Darling's AppKit/X11 layer does not follow compositor-driven resizes well:
+-- after Hyprland tiles a window, the picture stays at the old size and the
+-- mouse keeps mapping to the old geometry. So never resize these windows:
+-- the Riot/League clients float at the size they ask for, the game goes
+-- fullscreen from the moment it maps.
+hl.window_rule({
+    name   = "darling-riot-clients-float",
+    match  = { class = "(?i)^(leagueclientux|riot client|riotclientservices)" },
+    float  = true,
+    center = true,
+})
+
+hl.window_rule({
+    name       = "darling-league-game-fullscreen",
+    match      = { class = "(?i)^league ?of ?legends" },
+    fullscreen = true,
+})

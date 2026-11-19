@@ -72,15 +72,22 @@ Scope {
 				{ key: "applyHyprland", label: "Colour Hyprland", type: "bool" },
 				{ key: "applyAlacritty", label: "Colour Alacritty", type: "bool" },
 				{ key: "gtkTint", label: "Tint GTK apps", type: "bool" },
+				{ key: "qtTint", label: "Tint Qt apps", type: "bool" },
+				{ key: "spotifyTint", label: "Tint Spotify", type: "bool" },
+				{ key: "discordTint", label: "Tint Discord", type: "bool" },
 				{ section: "Desktop" },
 				{ key: "desktopClock", label: "Desktop clock", type: "bool" },
 				{ key: "desktopMedia", label: "Desktop now playing", type: "bool" },
 				{ key: "desktopSystem", label: "Desktop system stats", type: "bool" },
+				{ key: "desktopVisualizer", label: "Desktop audio visualizer", type: "bool" },
 				{ key: "desktopPosition", label: "Widget position", type: "enum", values: ["bottom-left", "bottom-right", "top-left", "top-right", "center-left"] },
 				{ key: "desktopBackdrop", label: "Widget backdrop", type: "bool" },
 				{ section: "Behaviour", globalOnly: true },
 				{ key: "workspaces", label: "Workspaces", type: "int", min: 1, max: 10, step: 1, globalOnly: true },
 				{ key: "notifyTimeout", label: "Notification timeout (s)", type: "int", min: 2, max: 30, step: 1, globalOnly: true },
+				{ key: "nightLight", label: "Night light", type: "enum", values: ["off", "on", "auto"], globalOnly: true },
+				{ key: "nightTemp", label: "Night light (K)", type: "int", min: 2500, max: 6000, step: 100, globalOnly: true },
+				{ key: "calendarEvents", label: "Timetable in calendar", type: "bool", globalOnly: true },
 				{ key: "startupTheme", label: "Startup theme", type: "enum", values: ["last", "$themes"], globalOnly: true },
 				{ key: "safeTheme", label: "Safe theme", type: "enum", values: ["$themes"], globalOnly: true }
 			]
@@ -583,6 +590,7 @@ Scope {
 				MouseArea { anchors.fill: parent; onClicked: Ui.close() }
 
 				Box {
+					panel: true
 					id: panel
 					width: Math.min(720, win.width * 0.6)
 					height: Math.min(win.height * 0.8, 760)

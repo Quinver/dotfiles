@@ -85,6 +85,7 @@ LazyLoader {
 		MouseArea { anchors.fill: parent; onClicked: Ui.close() }
 
 		Box {
+			panel: true
 			id: panel
 			width: Math.min(960, win.width - Theme.gap * 2)
 			height: Math.min(780, win.height * 0.9)
@@ -141,13 +142,14 @@ LazyLoader {
 					id: graphs
 					width: parent.width
 					spacing: Theme.spacing
-					readonly property real cw: (width - spacing * 3) / 4
+					readonly property real cw: (width - spacing * 4) / 5
 
 					Repeater {
 						model: [
 							{ title: "CPU", icon: Icons.cpu, val: Math.round(SysInfo.cpu * 100) + "%", hist: SysInfo.cpuHistory, max: 1, sub: SysInfo.cpuThreads + " threads" },
 							{ title: "RAM", icon: Icons.memory, val: Math.round(SysInfo.mem * 100) + "%", hist: SysInfo.memHistory, max: 1, sub: SysInfo.fmtBytes(SysInfo.memUsed) + " / " + SysInfo.fmtBytes(SysInfo.memTotal) },
-							{ title: "GPU", icon: Icons.chip, val: Math.round(SysInfo.gpu * 100) + "%", hist: SysInfo.gpuHistory, max: 1, sub: SysInfo.fmtBytes(SysInfo.vramUsed) + " / " + SysInfo.fmtBytes(SysInfo.vramTotal) + " VRAM" },
+							{ title: "GPU", icon: Icons.chip, val: Math.round(Math.max(0, Math.min(1, SysInfo.gpu)) * 100) + "%", hist: SysInfo.gpuHistory, max: 1, sub: SysInfo.gpuTemp > 0 ? Math.round(SysInfo.gpuTemp) + "°C" : "GPU usage" },
+							{ title: "VRAM", icon: Icons.memory, val: SysInfo.vramTotal > 0 ? Math.round(Math.min(1, SysInfo.vramUsed / SysInfo.vramTotal) * 100) + "%" : "–", meter: true, frac: SysInfo.vramTotal > 0 ? Math.min(1, SysInfo.vramUsed / SysInfo.vramTotal) : 0, hist: [], max: 1, sub: SysInfo.vramTotal > 0 ? SysInfo.fmtBytes(SysInfo.vramUsed) + " / " + SysInfo.fmtBytes(SysInfo.vramTotal) : "No VRAM data" },
 							{ title: "Temp", icon: Icons.gauge, val: Math.round(SysInfo.cpuTemp) + " / " + Math.round(SysInfo.gpuTemp) + "°", hist: Procs.cpuTempHistory, hist2: Procs.gpuTempHistory, max: 100, sub: "CPU / GPU" }
 						]
 						delegate: Box {
@@ -171,7 +173,15 @@ LazyLoader {
 								mono: true
 								bold: true
 							}
+							Meter {
+								visible: !!cell.modelData.meter
+								x: Theme.pad
+								y: 28 + 20
+								width: parent.width - Theme.pad * 2
+								value: cell.modelData.frac || 0
+							}
 							Graph {
+								visible: !cell.modelData.meter
 								x: Theme.pad
 								y: 28
 								width: parent.width - Theme.pad * 2

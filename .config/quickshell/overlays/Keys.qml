@@ -60,6 +60,7 @@ Scope {
 			MouseArea { anchors.fill: parent; onClicked: Ui.close() }
 
 			Box {
+				panel: true
 				id: panel
 				width: Math.min(1500, win.width * 0.9)
 				height: Math.min(900, win.height * 0.88)

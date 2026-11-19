@@ -152,6 +152,55 @@ Column {
 				Btn { icon: Icons.grid; text: "Browse"; onClicked: Ui.popout = "wallpapers" }
 			}
 
+			// ---- night light ----
+			Header { width: body.width; title: "Night light" }
+			Txt {
+				visible: !NightLight.available
+				width: body.width
+				height: Theme.rowHeight
+				verticalAlignment: Text.AlignVCenter
+				text: "hyprsunset not installed"
+				muted: true
+			}
+			Row {
+				visible: NightLight.available
+				spacing: Theme.spacing
+				Btn { icon: Icons.sun; text: "Off"; checked: NightLight.mode === "off"; onClicked: NightLight.setMode("off") }
+				Btn { icon: Icons.moon; text: "On"; checked: NightLight.mode === "on"; onClicked: NightLight.setMode("on") }
+				Btn { icon: Icons.clock; text: "Auto"; checked: NightLight.mode === "auto"; onClicked: NightLight.setMode("auto") }
+			}
+			Item {
+				visible: NightLight.available && NightLight.mode !== "off"
+				width: body.width
+				height: Theme.rowHeight
+				Slider {
+					anchors.left: parent.left
+					anchors.right: tempText.left
+					anchors.rightMargin: Theme.spacing
+					anchors.verticalCenter: parent.verticalCenter
+					max: 1
+					value: (NightLight.temp - 2500) / 3500
+					step: 0.05
+					onMoved: v => NightLight.setTemp(2500 + v * 3500)
+				}
+				Txt {
+					id: tempText
+					anchors.right: parent.right
+					anchors.verticalCenter: parent.verticalCenter
+					text: NightLight.temp + " K"
+					mono: true
+					muted: true
+					size: Theme.fontSmall
+				}
+			}
+			Txt {
+				visible: NightLight.available && NightLight.mode === "auto"
+				width: body.width
+				text: "Warm from " + NightLight.start + " to " + NightLight.end
+				muted: true
+				size: Theme.fontSmall
+			}
+
 			// ---- footer ----
 			Sep { width: body.width }
 			Item {

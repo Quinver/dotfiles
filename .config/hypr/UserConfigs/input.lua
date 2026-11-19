@@ -12,6 +12,8 @@ hl.config({
         kb_options = "",
         kb_rules   = "",
 
+        numlock_by_default = true,
+
         follow_mouse = 1,
         repeat_rate  = 40,
         repeat_delay = 275,

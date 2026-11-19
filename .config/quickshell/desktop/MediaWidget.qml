@@ -4,14 +4,17 @@ import qs.services
 import qs.widgets
 
 // Desktop now-playing card: art, title/artist, progress, transport. Hidden without a player.
+// desktopMediaStyle "vinyl" swaps the card for VinylMedia.qml.
 Item {
 	id: root
 
 	readonly property bool active: Media.player !== null && Media.title !== ""
 	readonly property int art: Theme.rowHeight * 3
 
-	implicitWidth: row.implicitWidth + Theme.pad * 2
-	implicitHeight: row.implicitHeight + Theme.pad * 2
+	readonly property bool vinyl: Settings.opt("desktopMediaStyle", "card") === "vinyl"
+
+	implicitWidth: vinyl ? vinylLoader.implicitWidth : row.implicitWidth + Theme.pad * 2
+	implicitHeight: vinyl ? vinylLoader.implicitHeight : row.implicitHeight + Theme.pad * 2
 
 	// Progress needs the 1 s position tick only while visible.
 	onVisibleChanged: { if (visible) Media.watchers++; else Media.watchers--; }
@@ -20,13 +23,20 @@ Item {
 
 	Rectangle {
 		anchors.fill: parent
-		visible: Settings.opt("desktopBackdrop", true)
+		visible: !root.vinyl && Settings.opt("desktopBackdrop", true)
 		radius: Theme.rounding
 		color: Theme.alpha(Theme.bg, 0.55)
 	}
 
+	Loader {
+		id: vinylLoader
+		active: root.vinyl
+		source: "VinylMedia.qml"
+	}
+
 	Row {
 		id: row
+		visible: !root.vinyl
 		x: Theme.pad
 		y: Theme.pad
 		spacing: Theme.pad

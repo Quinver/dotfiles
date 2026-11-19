@@ -150,7 +150,7 @@ Scope {
 
 			Rectangle {
 				anchors.fill: parent
-				color: Theme.alpha(Theme.bg, 0.93)
+				color: Theme.alpha(Theme.bg, Theme.panelOpacity)
 				z: -1
 			}
 

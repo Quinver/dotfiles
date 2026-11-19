@@ -111,6 +111,7 @@ Scope {
 				height: frame.height
 
 				Box {
+					panel: true
 					id: frame
 					width: parent.width
 					height: content.implicitHeight + Theme.pad * 2

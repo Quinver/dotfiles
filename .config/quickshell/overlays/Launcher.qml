@@ -77,6 +77,7 @@ LazyLoader {
 		MouseArea { anchors.fill: parent; onClicked: Ui.close() }
 
 		Box {
+			panel: true
 			id: panel
 			width: 560
 			height: col.implicitHeight + Theme.pad * 2

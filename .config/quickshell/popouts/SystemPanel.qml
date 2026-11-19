@@ -81,9 +81,11 @@ Column {
 	Metric {
 		title: "GPU"
 		model: SysInfo.gpuModel || "No GPU detected"
-		usage: root.pct(SysInfo.gpu)
+		usage: root.pct(Math.max(0, Math.min(1, SysInfo.gpu)))
 		detail: root.deg(SysInfo.gpuTemp)
 		frac: SysInfo.gpu
+		showMeter: true
+		meterValue: Math.max(0, Math.min(1, SysInfo.gpu))
 		history: SysInfo.gpuHistory
 	}
 
@@ -93,7 +95,7 @@ Column {
 		spacing: Theme.spacing
 		Txt { id: vramLabel; text: "VRAM"; dim: true; anchors.verticalCenter: parent.verticalCenter }
 		Meter { width: parent.width - vramLabel.width - vramText.width - Theme.spacing * 2; value: SysInfo.vramTotal > 0 ? SysInfo.vramUsed / SysInfo.vramTotal : 0; anchors.verticalCenter: parent.verticalCenter }
-		Txt { id: vramText; text: SysInfo.fmtBytes(SysInfo.vramUsed) + " / " + SysInfo.fmtBytes(SysInfo.vramTotal); mono: true; size: Theme.fontSmall; anchors.verticalCenter: parent.verticalCenter }
+		Txt { id: vramText; text: SysInfo.fmtBytes(SysInfo.vramUsed) + " / " + SysInfo.fmtBytes(SysInfo.vramTotal) + "  " + Math.round(Math.min(1, SysInfo.vramUsed / SysInfo.vramTotal) * 100) + "%"; mono: true; size: Theme.fontSmall; anchors.verticalCenter: parent.verticalCenter }
 	}
 
 	Sep { width: parent.width }

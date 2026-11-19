@@ -24,8 +24,8 @@ LazyLoader {
 		anchors { top: true; bottom: true; left: true; right: true }
 		color: Qt.rgba(0, 0, 0, 0.55)
 
-		readonly property var sources: ["all", "steam", "faugus", "prism"]
-		readonly property var sourceLabels: ({ all: "All", steam: "Steam", faugus: "Faugus", prism: "Prism" })
+		readonly property var sources: ["all", "steam", "faugus", "prism", "desktop"]
+		readonly property var sourceLabels: ({ all: "All", steam: "Steam", faugus: "Faugus", prism: "Prism", desktop: "Apps" })
 		readonly property var sortModes: ["recent", "name", "playtime"]
 		property string source: "all"
 		property string sortMode: "recent"
@@ -89,6 +89,7 @@ LazyLoader {
 		MouseArea { anchors.fill: parent; onClicked: Ui.close() }
 
 		Box {
+			panel: true
 			id: panel
 			width: Math.min(parent.width - Theme.pad * 4, 1280)
 			height: Math.min(parent.height - Theme.pad * 4, 900)
@@ -246,7 +247,7 @@ LazyLoader {
 
 							Image {
 								id: img
-								readonly property bool icon: tile.modelData.source === "prism"
+								readonly property bool icon: (tile.modelData.source === "prism" || tile.modelData.source === "desktop")
 								anchors.fill: parent
 								anchors.margins: icon ? parent.width * 0.25 : 0
 								source: tile.modelData.cover !== "" ? "file://" + tile.modelData.cover : ""

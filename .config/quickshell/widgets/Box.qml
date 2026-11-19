@@ -6,8 +6,9 @@ Rectangle {
 	property int level: 1
 	property bool outlined: true
 	property bool small: false      // use the small rounding (buttons, inputs)
+	property bool panel: false      // opt-in: translucent frame fill (Theme.panelBg)
 
-	color: level <= 0 ? Theme.bg : level === 1 ? Theme.surface : level === 2 ? Theme.surfaceHi : Theme.surfaceTop
+	color: panel ? Theme.panelBg : level <= 0 ? Theme.bg : level === 1 ? Theme.surface : level === 2 ? Theme.surfaceHi : Theme.surfaceTop
 	radius: small ? Theme.roundingSmall : Theme.rounding
 	border.width: outlined ? Theme.border : 0
 	border.color: Theme.outlineDim

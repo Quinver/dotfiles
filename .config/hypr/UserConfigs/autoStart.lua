@@ -7,6 +7,9 @@ hl.on("hyprland.start", function()
     -- Desktop shell (Quickshell): bar, wallpaper, notifications, launcher,
     -- OSD and theming all live in ~/.config/quickshell.
     hl.exec_cmd("qs")
+    -- XWayland has no primary output by default; X11 apps (JetBrains Toolbox
+    -- tray popup) then place windows off-screen. Make the main monitor primary.
+    hl.exec_cmd("xrandr --output HDMI-A-1 --primary")
     hl.exec_cmd("systemctl --user start hyprpolkitagent")
     hl.exec_cmd("firefox")
 
@@ -23,6 +26,9 @@ hl.on("hyprland.start", function()
     -- Clipboard history
     hl.exec_cmd("wl-paste --type text --watch cliphist store")
     hl.exec_cmd("wl-paste --type image --watch cliphist store")
+
+    -- Removable media automount + tray icon
+    hl.exec_cmd("udiskie --tray")
 end)
 
 -- Commented-out evsieve line preserved for reference:

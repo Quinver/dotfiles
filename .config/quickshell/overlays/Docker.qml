@@ -177,6 +177,7 @@ LazyLoader {
 		}
 
 		Box {
+			panel: true
 			id: panel
 			width: Math.min(960, win.width - Theme.gap * 2)
 			height: Math.min(780, win.height * 0.8)

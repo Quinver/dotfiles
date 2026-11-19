@@ -4,8 +4,8 @@
 		"monoFont": "JetBrainsMono Nerd Font",
 		"fontSize": 12,
 		"barHeight": 40,
-		"barOpacity": 1,
-		"panelOpacity": 1,
+		"barOpacity": 0.82,
+		"panelOpacity": 0.6,
 		"rounding": 7,
 		"border": 1,
 		"gap": 8,
@@ -36,12 +36,14 @@
 		],
 		"barRight": [
 			"Media",
+			"Visualizer",
 			"Canvas",
 			"Llm",
 			"System",
 			"Network",
 			"Bluetooth",
 			"Audio",
+			"Night",
 			"Ime",
 			"Tray",
 			"Notifs"
@@ -51,7 +53,16 @@
 		"desktopMedia": true,
 		"desktopSystem": true,
 		"desktopPosition": "center-left",
-		"desktopBackdrop": false
+		"desktopBackdrop": true,
+		"nightLight": "on",
+		"qtTint": true,
+		"spotifyTint": true,
+		"discordTint": true,
+		"desktopVisualizer": true,
+		"weatherLat": 51.2194,
+		"weatherLon": 4.4025,
+		"weatherPlace": "Antwerpen",
+		"assistantUrl": "http://192.168.0.22:8420"
 	},
 	"themes": {
 		"anime": {
@@ -140,6 +151,30 @@
 				"chroma": 1.35,
 				"border": 2,
 				"rotateInterval": 600
+			}
+		},
+		"winter": {
+			"label": "Winter",
+			"wallpapers": "~/Pictures/Wallpapers/winter",
+			"colors": {
+				"source": "wallpaper"
+			},
+			"options": {
+				"mode": "dark",
+				"rotateInterval": 1800,
+				"snow": true,
+				"snowDensity": 1,
+				"fairyLights": true,
+				"fairyLightsTwinkle": true,
+				"desktopClock": false,
+				"desktopSystem": false,
+				"desktopMedia": true,
+				"desktopMediaStyle": "vinyl",
+				"desktopPosition": "bottom-left",
+				"desktopBackdrop": false,
+				"desktopWeather": true,
+				"desktopWeatherPosition": "bottom-right",
+				"weatherLang": "en"
 			}
 		}
 	}

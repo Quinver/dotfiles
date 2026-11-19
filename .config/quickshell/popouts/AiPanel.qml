@@ -4,7 +4,7 @@ import qs.config
 import qs.services
 import qs.widgets
 
-// AI panel: local LLM (llama.cpp container) controls on top, then a
+// AI panel: desktop voice assistant controls, local LLM (llama.cpp container) controls, then a
 // Claude / opencode switch showing usage for the selected tool.
 Column {
 	id: root
@@ -45,8 +45,8 @@ Column {
 		return Math.floor(m / 1440) + "d ago";
 	}
 
-	Component.onCompleted: { AiUsage.watchers++; if (AiUsage.available) AiUsage.refresh(); }
-	Component.onDestruction: AiUsage.watchers--
+	Component.onCompleted: { Llm.watchers++; AiUsage.watchers++; if (AiUsage.available) AiUsage.refresh(); }
+	Component.onDestruction: { Llm.watchers--; AiUsage.watchers-- }
 
 	component Stat: Row {
 		property string label: ""
@@ -71,6 +71,134 @@ Column {
 		}
 		Txt { visible: parent.models.length === 0; text: "No activity"; muted: true }
 	}
+
+	// One assistant part: name, state (running / starting… / stopping… / blocked reason) and a switch.
+	component PartRow: Item {
+		id: part
+		property string model: ""
+		property string label: ""
+		readonly property var m: Llm.modelByName(model)
+		readonly property string busy: Llm.modelBusy[model] || ""
+		readonly property bool on: m ? m.running : false
+		readonly property string block: on ? "" : Llm.startBlock(model)
+		width: root.width
+		height: Theme.rowHeight - 8
+		Txt { id: partName; text: part.label; anchors.verticalCenter: parent.verticalCenter }
+		Txt {
+			anchors { left: partName.right; leftMargin: 8; right: partSwitch.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
+			elide: Text.ElideRight
+			size: Theme.fontSmall
+			text: part.busy ? part.busy + "…" : part.on ? "running" : part.block !== "" ? part.block : "stopped"
+			color: part.busy ? Theme.warn : part.on ? Theme.ok : Theme.fgMuted
+		}
+		Toggle {
+			id: partSwitch
+			anchors.right: parent.right
+			anchors.verticalCenter: parent.verticalCenter
+			enabled: part.m !== null && part.busy === "" && (part.on || part.block === "")
+			opacity: enabled ? 1 : 0.4
+			checked: part.busy ? part.busy === "starting" : part.on
+			onToggled: v => { if (v) Llm.modelUp(part.model); else Llm.modelDown(part.model); }
+		}
+	}
+
+	// ---- Desktop assistant ----
+	readonly property string aState: Llm.busy ? Llm.busyWhat : Llm.assistantState
+	readonly property color aColor: Llm.assistantState === "up" ? Theme.ok : Llm.assistantState === "starting" || Llm.busy ? Theme.warn : Llm.assistantState === "partial" ? Theme.error : Theme.fgMuted
+
+	Header {
+		width: parent.width
+		title: "Assistant"
+		Txt {
+			visible: Llm.assistantAvailable
+			text: Llm.busy ? Llm.busyWhat + "…" : Llm.assistantState === "up" ? "running" : Llm.assistantState === "starting" ? "loading model…" : Llm.assistantState === "partial" ? "partial" : "stopped"
+			color: root.aColor
+			size: Theme.fontSmall
+		}
+	}
+	Txt { visible: !Llm.assistantAvailable; text: "Assistant script not found"; muted: true }
+	Row {
+		visible: Llm.assistantAvailable
+		width: parent.width
+		spacing: 6
+		Icon { glyph: Icons.globe; color: Llm.serverUp ? Theme.ok : Theme.fgMuted; size: Theme.fontSize; anchors.verticalCenter: parent.verticalCenter }
+		Txt {
+			text: Llm.serverUp ? "server online" : "server offline"
+			dim: true
+			size: Theme.fontSmall
+			anchors.verticalCenter: parent.verticalCenter
+		}
+		Txt { text: Llm.assistantUrl; mono: true; muted: true; size: Theme.fontSmall; anchors.verticalCenter: parent.verticalCenter }
+	}
+	Row {
+		visible: Llm.assistantAvailable
+		width: parent.width
+		spacing: Theme.spacing
+		Btn {
+			width: (parent.width - parent.spacing) / 2
+			enabled: !Llm.busy && Llm.assistantState !== "up" && Llm.assistantState !== "starting"
+			icon: Icons.play
+			text: "Start assistant"
+			accent: Llm.assistantState === "off" && !Llm.busy
+			onClicked: Llm.assistantOn()
+		}
+		Btn {
+			width: (parent.width - parent.spacing) / 2
+			enabled: !Llm.busy && Llm.anyRunning
+			icon: Icons.stop
+			text: "All off · gaming"
+			onClicked: Llm.assistantOff()
+		}
+	}
+	PartRow { visible: Llm.assistantAvailable; model: "voice"; label: "Voice LLM" }
+	PartRow { visible: Llm.assistantAvailable; model: "whisper-gpu"; label: "Speech-to-text" }
+	PartRow { visible: Llm.assistantAvailable; model: "omnivoice"; label: "Voice (OmniVoice)" }
+	Txt { visible: Llm.assistantAvailable && Llm.modelError !== ""; width: parent.width; text: Llm.modelError; color: Theme.error; size: Theme.fontSmall; elide: Text.ElideRight }
+	Btn {
+		visible: Llm.assistantAvailable
+		width: parent.width
+		flat: true
+		icon: Icons.chip
+		text: "All models…"
+		onClicked: Ui.toggleOverlay("models")
+	}
+	Btn {
+		visible: Llm.assistantAvailable
+		width: parent.width
+		flat: true
+		icon: Icons.globe
+		text: "Dashboard"
+		onClicked: { Quickshell.execDetached(["xdg-open", Llm.assistantUrl]); Ui.close(); }
+	}
+	Txt { visible: Llm.assistantAvailable && Llm.lastMessage !== ""; width: parent.width; text: Llm.lastMessage; muted: true; size: Theme.fontSmall }
+	// Backup show/hide for the companion overlay (her own hide button can hide her).
+	Item {
+		width: parent.width
+		implicitHeight: compToggle.implicitHeight
+		Icon {
+			id: compIcon
+			glyph: Companion.overlayHidden ? Icons.eyeSlash : Icons.eye
+			color: Companion.overlayHidden ? Theme.fgMuted : Theme.primary
+			size: Theme.fontSize
+			anchors.verticalCenter: parent.verticalCenter
+		}
+		Txt {
+			anchors.left: compIcon.right
+			anchors.leftMargin: 6
+			anchors.verticalCenter: parent.verticalCenter
+			text: "Companion " + (Companion.overlayHidden ? "hidden" : "shown")
+			dim: true
+		}
+		Toggle {
+			id: compToggle
+			anchors.right: parent.right
+			anchors.verticalCenter: parent.verticalCenter
+			checked: !Companion.overlayHidden
+			onToggled: v => Companion.run(v ? "show" : "hide")
+		}
+	}
+
+	Sep { visible: Llm.available; width: parent.width }
 
 	// ---- Local LLM ----
 	Header {

@@ -27,7 +27,7 @@
 -- the Super key (a Windows host swallows it before it ever reaches us), while
 -- Ctrl+Alt is the one chord those clients forward intact. So every super combo
 -- below is registered twice, under both mods.
-local mainMods = { "SUPER", "CTRL + ALT" }
+local mainMods = { "SUPER" }
 
 -- hl.bind() takes a single mod string, so a combo has to be registered once per
 -- alias. `make` is a factory so each bind gets its own dispatcher object.
@@ -69,23 +69,23 @@ bindSuper("CTRL + S",
 bindSuper("SHIFT + C",
     function() return hl.dsp.exec_cmd("hyprpicker -a") end)
 
--- ── qocr (Japanese OCR overlay) ────────────────────────────────────────────
--- Hover highlights a line, middle-click looks it up, click dismisses the popup.
--- The text boxes auto-hide after 10s of pointer inactivity (autoHideDelay in
--- ~/.config/qocr/config.json) and return the moment you move the mouse, so a
--- game stays unobstructed while deliberate hovering still works.
--- Hyprland's spawn PATH does not include ~/.local/bin (it comes from .zshrc,
--- which only affects terminals), so qocr must be called by absolute path or
--- the bind fails silently with "command not found".
-local function qocr(cmd)
-    return function() return hl.dsp.exec_cmd("~/.local/bin/qocr ipc call ocr " .. cmd) end
+-- ── yomu (OCR overlay in the Quickshell shell; daemon: yomu.service) ───────
+-- Hover a word for the dictionary popup. The overlay is click-through: clicks
+-- and scrolling always reach the app; only the popup itself is clickable.
+-- Works for ja zh ko ru en de fr es nl.
+local function yomu(action)
+    return function() return hl.dsp.exec_cmd("qs ipc call shell ocr " .. action) end
 end
 
-bindSuper("R",         qocr("scan"))   -- drag a region, then hover
-bindSuper("SHIFT + R", qocr("scan_output $(hyprctl -j activeworkspace | jq -r .monitor)"))
-bindSuper("W",         qocr("clear_all"))       -- forget region + text
-bindSuper("Y",         qocr("toggle_config showOverlay"))  -- boxes on/off
-bindSuper("U",         qocr("close_popup"))     -- dismiss popup
+bindSuper("R",         yomu("region"))      -- drag a region, then hover
+bindSuper("SHIFT + R", yomu("scan"))        -- whole focused monitor
+bindSuper("Y",         yomu("auto"))        -- track: drag around text, it stays highlighted as it scrolls
+bindSuper("U",         yomu("autowindow"))  -- automatic on the active window
+bindSuper("W",         yomu("clear"))       -- stop + clear
+bindSuper("I",         yomu("translate"))   -- translate the hovered line
+bindSuper("O",         yomu("save"))        -- save the hovered word to history
+bindSuper("SHIFT + I", yomu("copy"))        -- copy the hovered line
+bindSuper("SHIFT + Y", yomu("panel"))       -- OCR settings + saved words
 
 -- ── System ─────────────────────────────────────────────────────────────────
 bindSuper("SHIFT + O",
@@ -112,6 +112,8 @@ bindSuper("SLASH",     shell("overlay keys"))       -- keybind cheatsheet
 bindSuper("M",         shell("overlay mixer"))      -- volume mixer
 bindSuper("SHIFT + G", shell("overlay games"))      -- game library
 bindSuper("SHIFT + P", shell("overlay docker"))      -- docker + VMs
+bindSuper("SHIFT + M", shell("overlay models"))     -- local AI models (llm.sh)
+bindSuper("SHIFT + N", shell("nightlight toggle"))  -- night light on/off
 hl.bind("CTRL + SHIFT + ESCAPE", hl.dsp.exec_cmd("qs ipc call shell overlay tasks"))   -- task manager
 hl.bind("Print", hl.dsp.exec_cmd("qs ipc call shell overlay capture"))   -- screenshot / record
 
@@ -149,9 +151,10 @@ bindSuper("CTRL + L", function() return hl.dsp.window.resize({ x = 50, y = 0, re
 bindSuper("CTRL + K", function() return hl.dsp.window.resize({ x = 0, y = -50, relative= true }) end, nil, false)   -- shrink height
 bindSuper("CTRL + J", function() return hl.dsp.window.resize({ x = 0, y =  50, relative= true }) end, nil, false)   -- grow height
 
--- ── Special workspace (scratchpad) ─────────────────────────────────────────
-bindSuper("SPACE",         function() return hl.dsp.workspace.toggle_special("magic") end)
-bindSuper("SHIFT + SPACE", function() return hl.dsp.window.move({ workspace = "special:magic" }) end)
+-- ── Tablet monitor workspace (was: special:magic scratchpad, unused) ────────
+-- Workspace "tablet" lives on the TABLET output while tablet-dashboard's monitor mode is on.
+bindSuper("SPACE",         function() return hl.dsp.focus({ workspace = "name:tablet" }) end)        -- go to tablet
+bindSuper("SHIFT + SPACE", function() return hl.dsp.window.move({ workspace = "name:tablet" }) end)  -- send window to tablet
 
 -- ── Move / resize windows with mouse drag (was bindm) ──────────────────────
 bindSuper("mouse:272", function() return hl.dsp.window.drag() end,   { mouse = true })

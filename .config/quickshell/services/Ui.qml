@@ -63,6 +63,7 @@ Singleton {
 		case "games": return Games.available;
 		case "capture": return Capture.available;
 		case "tasks": return Deps.has("python3");
+		case "models": return Llm.assistantAvailable;
 		case "keys": return Deps.exists(Keybinds.path);
 		default: return true;
 		}

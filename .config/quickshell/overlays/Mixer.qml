@@ -94,6 +94,7 @@ LazyLoader {
 		MouseArea { anchors.fill: parent; onClicked: Ui.close() }
 
 		Box {
+			panel: true
 			id: panel
 			width: 640
 			height: Math.min(list.contentHeight + Theme.pad * 2 + hint.height + Theme.spacing, win.height * 0.85)

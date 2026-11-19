@@ -5,12 +5,14 @@
   games.py switch <account>  make Steam log in as <account> and restart Steam
 
 Sources: Steam (appmanifests in every library), Faugus Launcher
-(~/.local/share/faugus-launcher/games.json), Prism Launcher instances.
+(~/.local/share/faugus-launcher/games.json), Prism Launcher instances, and desktop entries that opt in with
+X-Qshell-Game=true.
 """
 import glob
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -245,10 +247,88 @@ def prism_games():
     return out
 
 
+def _desktop_entry(path):
+    """Parse the [Desktop Entry] group of a .desktop file into a dict (non-localized keys)."""
+    d, inside = {}, False
+    with open(path, encoding="utf-8", errors="replace") as f:
+        for line in f:
+            line = line.strip()
+            if not line or line.startswith("#"):
+                continue
+            if line.startswith("["):
+                inside = line == "[Desktop Entry]"
+                continue
+            if inside and "=" in line:
+                k, v = line.split("=", 1)
+                k = k.strip()
+                if "[" not in k:
+                    d.setdefault(k, v.strip())
+    return d
+
+
+def _desktop_icon(icon):
+    if not icon:
+        return ""
+    if os.path.isabs(icon):
+        return icon if os.path.exists(icon) else ""
+    pats = [os.path.join(HOME, ".local/share/icons/hicolor/*/apps")]
+    pats += ["/usr/share/icons/hicolor/%s/apps" % s for s in ("512x512", "256x256", "scalable", "128x128")]
+    pats.append("/usr/share/pixmaps")
+    for pat in pats:
+        for d in sorted(glob.glob(pat)):
+            for ext in ("png", "svg"):
+                p = os.path.join(d, "%s.%s" % (icon, ext))
+                if os.path.exists(p):
+                    return p
+    return ""
+
+
+def desktop_games():
+    """Desktop entries that opt in with X-Qshell-Game=true."""
+    data_home = os.environ.get("XDG_DATA_HOME") or os.path.join(HOME, ".local/share")
+    dirs = [data_home] + [d for d in (os.environ.get("XDG_DATA_DIRS") or "/usr/local/share:/usr/share").split(":") if d]
+    seen, out = set(), []
+    for base in dirs:
+        for path in sorted(glob.glob(os.path.join(base, "applications", "*.desktop"))):
+            fname = os.path.basename(path)
+            if fname in seen:
+                continue
+            seen.add(fname)
+            try:
+                e = _desktop_entry(path)
+                if e.get("X-Qshell-Game", "").lower() != "true" or e.get("Type") != "Application":
+                    continue
+                if e.get("NoDisplay", "").lower() == "true" or e.get("Hidden", "").lower() == "true":
+                    continue
+                tryexec = e.get("TryExec")
+                if tryexec and not (shutil.which(tryexec) or (os.path.isabs(tryexec) and os.access(tryexec, os.X_OK))):
+                    continue
+                argv = []
+                for tok in shlex.split(e.get("Exec", "")):
+                    tok = re.sub(r"%(.)", lambda m: "%" if m.group(1) == "%" else "", tok)
+                    if tok:
+                        argv.append(tok)
+                if not argv or not e.get("Name"):
+                    continue
+                out.append({
+                    "id": "desktop:" + fname[:-len(".desktop")],
+                    "source": "desktop",
+                    "name": e["Name"],
+                    "cover": _desktop_icon(e.get("Icon", "")),
+                    "sizeBytes": 0,
+                    "lastPlayed": 0,
+                    "playMinutes": 0,
+                    "launch": argv,
+                })
+            except Exception:
+                continue
+    return out
+
+
 def cmd_list():
     accts = accounts_info()
     cur = next((a for a in accts if a["current"]), None)
-    games = steam_games(cur) + faugus_games() + prism_games()
+    games = steam_games(cur) + faugus_games() + prism_games() + desktop_games()
     print(json.dumps({"accounts": accts, "games": games}))
 
 

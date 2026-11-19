@@ -36,6 +36,13 @@ Singleton {
 		return list;
 	}
 
+	// True when the active workspace on this screen has a fullscreen window.
+	function fullscreenOn(screen) {
+		void rev;
+		var m = screen ? Hyprland.monitorFor(screen) : null;
+		return !!(m && m.activeWorkspace && m.activeWorkspace.hasFullscreen);
+	}
+
 	function monitorFor(screen) {
 		return Hyprland.monitorFor(screen);
 	}
