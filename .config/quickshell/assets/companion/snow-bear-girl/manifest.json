@@ -1,0 +1,1 @@
+{"name": "snow-bear-girl", "width": 320, "height": 320, "mouthLevels": 5, "eyes": ["open", "half", "closed"], "moods": ["neutral", "happy", "sad", "excited"], "pattern": "frames/{mood}_{eye}_m{mouth}.webp", "idle": {"fps": 10, "frames": 80, "pattern": "idle/{mood}_{i}.webp"}}

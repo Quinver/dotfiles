@@ -1,0 +1,111 @@
+{
+  "Version": 3,
+  "FileReferences": {
+    "Moc": "snow-bear-girl.moc3",
+    "Textures": [
+      "snow-bear-girl.4096/texture_00.png",
+      "snow-bear-girl.4096/texture_01.png"
+    ],
+    "Physics": "snow-bear-girl.physics3.json",
+    "DisplayInfo": "snow-bear-girl.cdi3.json",
+    "Expressions": [
+      {
+        "Name": "hat",
+        "File": "01-hat.exp3.json"
+      },
+      {
+        "Name": "phone",
+        "File": "02-phone.exp3.json"
+      },
+      {
+        "Name": "mic",
+        "File": "03-mic.exp3.json"
+      },
+      {
+        "Name": "controller",
+        "File": "04-controller.exp3.json"
+      },
+      {
+        "Name": "coat",
+        "File": "05-coat.exp3.json"
+      },
+      {
+        "Name": "tears",
+        "File": "06-tears.exp3.json"
+      },
+      {
+        "Name": "shy",
+        "File": "07-shy.exp3.json"
+      },
+      {
+        "Name": "angry",
+        "File": "08-angry.exp3.json"
+      },
+      {
+        "Name": "heart-eyes",
+        "File": "09-heart-eyes.exp3.json"
+      },
+      {
+        "Name": "star-eyes",
+        "File": "10-star-eyes.exp3.json"
+      }
+    ],
+    "Motions": {
+      "nod": [
+        {
+          "File": "motions/qs/nod.motion3.json"
+        }
+      ],
+      "shake": [
+        {
+          "File": "motions/qs/shake.motion3.json"
+        }
+      ],
+      "wave": [
+        {
+          "File": "motions/qs/wave.motion3.json"
+        }
+      ],
+      "bounce": [
+        {
+          "File": "motions/qs/bounce.motion3.json"
+        }
+      ],
+      "tilt": [
+        {
+          "File": "motions/qs/tilt.motion3.json"
+        }
+      ],
+      "surprised": [
+        {
+          "File": "motions/qs/surprised.motion3.json"
+        }
+      ],
+      "sigh": [
+        {
+          "File": "motions/qs/sigh.motion3.json"
+        }
+      ],
+      "stretch": [
+        {
+          "File": "motions/qs/stretch.motion3.json"
+        }
+      ]
+    }
+  },
+  "Groups": [
+    {
+      "Target": "Parameter",
+      "Name": "EyeBlink",
+      "Ids": [
+        "ParamEyeLOpen",
+        "ParamEyeROpen"
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Name": "LipSync",
+      "Ids": []
+    }
+  ]
+}
